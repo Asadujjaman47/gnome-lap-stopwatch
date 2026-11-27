@@ -205,15 +205,15 @@ export default class TestDriver extends Extension {
         await this._click(this._ind, Clutter.BUTTON_SECONDARY);
         this._check('right click opens the menu', this._ind.menu.isOpen);
         this._check('right click leaves the stopwatch paused', this._sw.isPaused);
-        this._check('toggle button says Resume', this._ind._toggleButton.label === 'Resume',
-            this._ind._toggleButton.label);
+        this._check('toggle button says Resume', this._ind._toggleButton.accessible_name === 'Resume',
+            this._ind._toggleButton.accessible_name);
         this._check('Lap is disabled while paused', !this._ind._lapButton.reactive);
 
         // 5. Menu buttons keep the menu open.
         await this._click(this._ind._toggleButton);
         this._check('Resume button resumes', this._sw.isRunning);
         this._check('menu stays open after a button', this._ind.menu.isOpen);
-        this._check('toggle button says Pause', this._ind._toggleButton.label === 'Pause');
+        this._check('toggle button says Pause', this._ind._toggleButton.accessible_name === 'Pause');
         const first = this._ind._menuTime.text;
         await wait(350);
         const second = this._ind._menuTime.text;
@@ -270,6 +270,20 @@ export default class TestDriver extends Extension {
         this._check('time and lap rows do not highlight on hover', highlighted.length === 0,
             highlighted.join(', '));
 
+        // Icon buttons show their name under the pointer.
+        await this._openMenu();
+        const [lx, ly] = this._ind._lapButton.get_transformed_position();
+        const [lw, lh] = this._ind._lapButton.get_transformed_size();
+        this._pointer.notify_absolute_motion(this._usec(), lx + lw / 2, ly + lh / 2);
+        await wait(250);
+        this._check('no label before the hover delay', !this._ind._lapButton._tooltip.visible);
+        await wait(500);
+        this._check('hovering Lap shows its label', this._ind._lapButton._tooltip.visible);
+        await this._shot('menu-tooltip', this._menuRect());
+        this._pointer.notify_absolute_motion(this._usec(), 100, 700);
+        await wait(300);
+        this._check('the label hides when the pointer leaves', !this._ind._lapButton._tooltip.visible);
+
         // 7. Copy laps.
         await this._openMenu();
         await this._click(this._ind._copyItem);
@@ -298,6 +312,7 @@ export default class TestDriver extends Extension {
         }
         this._check('Start/Pause button has key focus',
             global.stage.key_focus === this._ind._toggleButton, String(global.stage.key_focus));
+        this._check('keyboard focus shows the button label', this._ind._toggleButton._tooltip.visible);
         const beforeSpace = this._sw.status;
         await this._keys(Clutter.KEY_space);
         this._check('Space on Start/Pause starts/pauses', this._sw.status !== beforeSpace,
@@ -305,6 +320,9 @@ export default class TestDriver extends Extension {
         this._check('menu stays open', this._ind.menu.isOpen);
         await this._keys(Clutter.KEY_Escape);
         this._check('Escape closes the menu', !this._ind.menu.isOpen);
+        this._check('labels are hidden with the menu',
+            ![this._ind._toggleButton, this._ind._lapButton, this._ind._resetButton]
+                .some(button => button._tooltip.visible));
         if (!this._sw.isRunning)
             this._sw.start();
 
@@ -365,7 +383,7 @@ export default class TestDriver extends Extension {
         this._check('icon is back in the panel', this._ind._icon.visible && !this._ind._panelTime.visible);
         this._check('lap list and Copy laps hidden', !this._ind._lapsScroll.visible && !this._ind._copyItem.visible);
         this._check('Lap and Reset disabled', !this._ind._lapButton.reactive && !this._ind._resetButton.reactive);
-        this._check('toggle button says Start', this._ind._toggleButton.label === 'Start');
+        this._check('toggle button says Start', this._ind._toggleButton.accessible_name === 'Start');
         await this._shot('menu-reset', this._menuRect());
         this._ind.menu.close();
         await wait(400);

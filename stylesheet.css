@@ -22,13 +22,22 @@
     padding: 4px 0;
 }
 
-.lap-stopwatch-controls-box {
-    spacing: 8px;
+/* Keeps the menu the same width with or without laps. */
+.lap-stopwatch-time-item {
     min-width: 18em;
 }
 
+.lap-stopwatch-controls-box {
+    spacing: 16px;
+}
+
+/* Round icon buttons (the theme's icon-button), a little larger. */
 .lap-stopwatch-button {
-    padding: 6px 12px;
+    padding: 12px;
+}
+
+.lap-stopwatch-button StIcon {
+    icon-size: 20px;
 }
 
 /* Menu: laps */

@@ -30,8 +30,12 @@ Supports GNOME Shell 46–51.
 - **Click** the stopwatch in the top bar to start, pause and resume it. The
   top bar shows whole seconds; paused time is dimmed.
 - **Right-click** (or long-press on a touch screen) for the menu: the time
-  to a tenth of a second, **Start/Pause**, **Lap** and **Reset**, the lap
-  list (newest first, with the lap in progress on top) and **Copy laps**.
+  to a tenth of a second, buttons to **start/pause**, record a **lap** (flag)
+  and **reset** (↺), whose names show when you point at them, the lap list
+  (newest first, with the lap in progress on top) and **Copy laps**.
+
+  <img src="screenshots/menu-tooltip.png" alt="Pointing at the Lap button shows its name" width="300">
+
   Copy laps is the only thing that uses the clipboard, and only when you
   choose it.
 - **Keyboard**: set shortcuts to start/pause and to record a lap in Settings

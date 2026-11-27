@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Lap Stopwatch\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 16:05+0600\n"
+"POT-Creation-Date: 2026-11-27 17:19+0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -24,7 +24,7 @@ msgid "Lap %d"
 msgstr ""
 
 #. TRANSLATORS: column headings of the laps copied to the clipboard
-#: src/core/format.js:69 src/ui/indicator.js:102 src/prefs/generalPage.js:38
+#: src/core/format.js:69 src/ui/indicator.js:116 src/prefs/generalPage.js:38
 msgid "Lap"
 msgstr ""
 
@@ -38,41 +38,41 @@ msgid "Total"
 msgstr ""
 
 #. TRANSLATORS: marks the fastest lap in the lap list
-#: src/ui/lapList.js:141
+#: src/ui/lapList.js:143
 msgid "fastest"
 msgstr ""
 
 #. TRANSLATORS: marks the slowest lap in the lap list
-#: src/ui/lapList.js:144
+#: src/ui/lapList.js:146
 msgid "slowest"
 msgstr ""
 
-#: src/ui/indicator.js:41
+#: src/ui/indicator.js:46
 msgid "Lap Stopwatch"
 msgstr ""
 
-#: src/ui/indicator.js:103
+#: src/ui/indicator.js:115 src/ui/indicator.js:292
+msgid "Start"
+msgstr ""
+
+#: src/ui/indicator.js:117
 msgid "Reset"
 msgstr ""
 
-#: src/ui/indicator.js:116
+#: src/ui/indicator.js:130
 msgid "Copy laps"
 msgstr ""
 
-#: src/ui/indicator.js:121
+#: src/ui/indicator.js:135
 msgid "Settings"
 msgstr ""
 
-#: src/ui/indicator.js:258
+#: src/ui/indicator.js:290
 msgid "Pause"
 msgstr ""
 
-#: src/ui/indicator.js:259
+#: src/ui/indicator.js:292
 msgid "Resume"
-msgstr ""
-
-#: src/ui/indicator.js:259
-msgid "Start"
 msgstr ""
 
 #: src/prefs/widgets/hotkeyRow.js:38

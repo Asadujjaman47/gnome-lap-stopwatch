@@ -8,8 +8,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Stopwatch in the top bar: click to start, pause and resume; right-click or
-  long-press for the menu with the time to a tenth of a second, Start/Pause,
-  Lap and Reset.
+  long-press for the menu with the time to a tenth of a second and icon
+  buttons to start/pause, record a lap and reset (their names show on hover
+  and keyboard focus).
 - Laps with lap time and total, fastest and slowest marked from 3 laps on,
   and Copy laps as a tab-separated table.
 - Optional keyboard shortcuts to start/pause and to record a lap (with an

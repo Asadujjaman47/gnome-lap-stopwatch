@@ -1,4 +1,5 @@
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
@@ -10,9 +11,12 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {hasLongPressGesture, panelButtonUsesGestures} from '../services/compat.js';
 import {LapList} from './lapList.js';
+import {Tooltip} from './tooltip.js';
 import {setDimmed} from './util.js';
 
 export const ICON_FILE = 'icons/lap-stopwatch-symbolic.svg';
+const LAP_ICON_FILE = 'icons/lap-stopwatch-lap-symbolic.svg';
+const RESET_ICON_FILE = 'icons/lap-stopwatch-reset-symbolic.svg';
 
 /** A touch held this long opens the menu instead of starting/pausing. */
 const LONG_PRESS_MS = 500;
@@ -91,7 +95,8 @@ class StopwatchIndicator extends PanelMenu.Button {
         timeItem.add_child(this._menuTime);
         this.menu.addMenuItem(timeItem);
 
-        // Start/Pause, Lap, Reset. Buttons keep the menu open.
+        // Start/Pause, Lap, Reset as icon buttons with a label on hover or
+        // focus. Buttons keep the menu open.
         // Not reactive, so the row is never highlighted; its buttons still are.
         const controls = new PopupMenu.PopupBaseMenuItem({
             activate: false,
@@ -99,10 +104,17 @@ class StopwatchIndicator extends PanelMenu.Button {
             can_focus: false,
             style_class: 'lap-stopwatch-controls',
         });
-        const box = new St.BoxLayout({style_class: 'lap-stopwatch-controls-box', x_expand: true});
-        this._toggleButton = this._makeButton(() => this._stopwatch.toggle());
-        this._lapButton = this._makeButton(() => this._stopwatch.lap(), _('Lap'));
-        this._resetButton = this._makeButton(() => this._stopwatch.reset(), _('Reset'));
+        const box = new St.BoxLayout({
+            style_class: 'lap-stopwatch-controls-box',
+            x_expand: true,
+            x_align: Clutter.ActorAlign.CENTER,
+        });
+        const icon = file => Gio.icon_new_for_string(`${extension.path}/${file}`);
+        this._startIcon = new Gio.ThemedIcon({name: 'media-playback-start-symbolic'});
+        this._pauseIcon = new Gio.ThemedIcon({name: 'media-playback-pause-symbolic'});
+        this._toggleButton = this._makeButton(() => this._stopwatch.toggle(), this._startIcon, _('Start'));
+        this._lapButton = this._makeButton(() => this._stopwatch.lap(), icon(LAP_ICON_FILE), _('Lap'));
+        this._resetButton = this._makeButton(() => this._stopwatch.reset(), icon(RESET_ICON_FILE), _('Reset'));
         box.add_child(this._toggleButton);
         box.add_child(this._lapButton);
         box.add_child(this._resetButton);
@@ -125,15 +137,32 @@ class StopwatchIndicator extends PanelMenu.Button {
         this.menu.addMenuItem(settingsItem);
     }
 
-    _makeButton(onClicked, label = '') {
+    /**
+     * @param {() => void} onClicked
+     * @param {import('gi://Gio').default.Icon} gicon
+     * @param {string} text - accessible name and hover label
+     */
+    _makeButton(onClicked, gicon, text) {
         const button = new St.Button({
-            style_class: 'button lap-stopwatch-button',
-            label,
+            style_class: 'icon-button lap-stopwatch-button',
             can_focus: true,
-            x_expand: true,
+            accessible_name: text,
+            child: new St.Icon({gicon}),
         });
         button.connect('clicked', onClicked);
+        button._tooltip = new Tooltip(button, text);
         return button;
+    }
+
+    /**
+     * @param {St.Button} button
+     * @param {import('gi://Gio').default.Icon} gicon
+     * @param {string} text
+     */
+    _setButton(button, gicon, text) {
+        button.child.gicon = gicon;
+        button.accessible_name = text;
+        button._tooltip.text = text;
     }
 
     /**
@@ -257,8 +286,10 @@ class StopwatchIndicator extends PanelMenu.Button {
         this._panelTime.visible = !stopwatch.isReset;
         setDimmed(this._panelTime, stopwatch.isPaused);
 
-        this._toggleButton.label = stopwatch.isRunning ? _('Pause')
-            : stopwatch.isPaused ? _('Resume') : _('Start');
+        if (stopwatch.isRunning)
+            this._setButton(this._toggleButton, this._pauseIcon, _('Pause'));
+        else
+            this._setButton(this._toggleButton, this._startIcon, stopwatch.isPaused ? _('Resume') : _('Start'));
         this._setButtonSensitive(this._lapButton, stopwatch.canLap);
         this._setButtonSensitive(this._resetButton, !stopwatch.isReset);
 
