@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-27
+
+First release.
+
 ### Added
 
 - Stopwatch in the top bar: click to start, pause and resume; right-click or
@@ -17,3 +21,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   on-screen confirmation).
 - Pauses while the screen is locked and at logout; keeps its time and laps
   across GNOME Shell restarts. Setting the clock back does not lose time.
+
+[Unreleased]: https://github.com/Asadujjaman47/gnome-lap-stopwatch/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/Asadujjaman47/gnome-lap-stopwatch/releases/tag/v1.0.0
