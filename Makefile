@@ -11,7 +11,7 @@ PACK_SOURCES := metadata.json stylesheet.css $(JS_SOURCES) \
 NESTED_FLAG := $(shell gnome-shell --help 2>/dev/null | grep -q -- --devkit && echo --devkit || echo --nested)
 
 .PHONY: help check lint test schemas schemas-check pack install enable disable \
-        uninstall run screenshots pot clean
+        uninstall run screenshots qa pot clean
 
 help:
 	@echo "Targets:"
@@ -23,6 +23,7 @@ help:
 	@echo "  enable       enable the extension (a first install needs a re-login first)"
 	@echo "  run          start a nested GNOME Shell with the extension (own settings in build/run)"
 	@echo "  screenshots  headless GNOME Shell: drive it with virtual input, check, screenshot (build/screenshots)"
+	@echo "  qa           headless storage, memory-leak and power checks, ~8 min (build/qa)"
 	@echo "  pot          regenerate po/lap-stopwatch.pot"
 	@echo "  clean        remove build output"
 
@@ -72,6 +73,11 @@ run: pack
 
 screenshots: pack
 	tools/screenshots/run.sh $(ZIP) $(UUID)
+
+qa: pack
+	LAP_STOPWATCH_DRIVER_SCENARIO=qa LAP_STOPWATCH_DRIVER_TIMEOUT=1500 \
+		LAP_STOPWATCH_SCREENSHOTS_OUT=$(CURDIR)/build/qa \
+		tools/screenshots/run.sh $(ZIP) $(UUID)
 
 pot:
 	xgettext --from-code=UTF-8 --language=JavaScript \

@@ -33,7 +33,10 @@ export default class TestDriver extends Extension {
         if (!this._out || started.query_exists(null))
             return;
         started.create(Gio.FileCreateFlags.NONE, null).close(null);
-        this._run()
+        const run = GLib.getenv('LAP_STOPWATCH_DRIVER_SCENARIO') === 'qa'
+            ? import('./qa.js').then(({Qa}) => new Qa(text => this._log(text)).run())
+            : this._run();
+        run
             .catch(e => this._log(`ERROR ${e}\n${e.stack}`))
             .finally(() => this._log('DONE'));
     }
@@ -252,6 +255,21 @@ export default class TestDriver extends Extension {
         iface.set_double('text-scaling-factor', 1.0);
         await wait(1000);
 
+        // Display-only rows must not highlight under the pointer.
+        await this._openMenu();
+        const hoverRows = [this._ind._menuTime.get_parent(), rows[1]];
+        const highlighted = [];
+        for (const row of hoverRows) {
+            const [x, y] = row.get_transformed_position();
+            const [width, height] = row.get_transformed_size();
+            this._pointer.notify_absolute_motion(this._usec(), x + width / 2, y + height / 2);
+            await wait(300);
+            if (row.has_style_pseudo_class('hover') || row.active)
+                highlighted.push(row.constructor.name);
+        }
+        this._check('time and lap rows do not highlight on hover', highlighted.length === 0,
+            highlighted.join(', '));
+
         // 7. Copy laps.
         await this._openMenu();
         await this._click(this._ind._copyItem);
@@ -272,6 +290,12 @@ export default class TestDriver extends Extension {
         this._check('panel button has key focus', global.stage.key_focus === this._ind);
         await this._keys(Clutter.KEY_Return);
         this._check('Enter on the panel button opens the menu', this._ind.menu.isOpen);
+        // GNOME 51 focuses the first button; on 46–50 the menu itself has
+        // focus and Tab moves into it, as in every panel menu there.
+        if (global.stage.key_focus !== this._ind._toggleButton) {
+            this._log('focus is on the menu; pressing Tab');
+            await this._keys(Clutter.KEY_Tab);
+        }
         this._check('Start/Pause button has key focus',
             global.stage.key_focus === this._ind._toggleButton, String(global.stage.key_focus));
         const beforeSpace = this._sw.status;

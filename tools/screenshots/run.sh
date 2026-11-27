@@ -6,7 +6,9 @@
 # Output: build/screenshots/*.png and driver.log (PASS / FAIL lines).
 #
 # Usage: tools/screenshots/run.sh <extension zip> <uuid>
-# LAP_STOPWATCH_SCREENSHOTS_OUT overrides the output folder.
+# LAP_STOPWATCH_SCREENSHOTS_OUT overrides the output folder;
+# LAP_STOPWATCH_DRIVER_SCENARIO=qa runs the storage/memory/power checks
+# instead (tools/screenshots/driver/qa.js).
 set -euo pipefail
 
 ZIP=$(realpath "$1")
@@ -18,7 +20,7 @@ DRIVER_UUID=lap-stopwatch-test-driver@asadujjaman47.github.io
 
 rm -rf "$OUT" "$WORK"
 mkdir -p "$OUT" "$WORK/data" "$WORK/config" "$WORK/cache"
-gnome-extensions pack --force --out-dir="$WORK" "$ROOT/tools/screenshots/driver" >/dev/null
+gnome-extensions pack --force --out-dir="$WORK" --extra-source=qa.js "$ROOT/tools/screenshots/driver" >/dev/null
 
 # The Wayland socket path must stay under 108 bytes, so use a short runtime dir.
 RUNTIME=/run/user/$(id -u)/lsw-shots-$$
