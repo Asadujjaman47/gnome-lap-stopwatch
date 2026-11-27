@@ -15,8 +15,10 @@ Supports GNOME Shell 46–51.
 git clone https://github.com/Asadujjaman47/gnome-lap-stopwatch.git
 cd gnome-lap-stopwatch
 make install
-make enable
 ```
+
+Then log out and back in (GNOME Shell only looks for new extensions at login)
+and run `make enable`.
 
 ## Development
 

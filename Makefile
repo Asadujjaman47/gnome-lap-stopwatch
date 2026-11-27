@@ -20,7 +20,7 @@ help:
 	@echo "  test         unit tests (gjs)"
 	@echo "  pack         build $(ZIP)"
 	@echo "  install      pack and install for the current user"
-	@echo "  enable       enable the extension (a first install loads immediately)"
+	@echo "  enable       enable the extension (a first install needs a re-login first)"
 	@echo "  run          start a nested GNOME Shell with the extension (own settings in build/run)"
 	@echo "  pot          regenerate po/lap-stopwatch.pot"
 	@echo "  clean        remove build output"
@@ -54,8 +54,8 @@ $(ZIP): $(PACK_SOURCES)
 install: pack
 	gnome-extensions install --force $(ZIP)
 	@echo "Installed $(UUID)."
-	@echo "First install: run 'make enable' and it loads immediately."
-	@echo "Updating an already-loaded version: GNOME Shell caches extension code, so log out and back in (or use 'make run')."
+	@echo "GNOME Shell only looks for extensions at login and caches their code:"
+	@echo "log out and back in, then 'make enable' (or use 'make run' to try it without logging out)."
 
 enable:
 	gnome-extensions enable $(UUID)
