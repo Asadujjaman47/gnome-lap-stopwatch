@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Lap Stopwatch\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 15:21+0600\n"
+"POT-Creation-Date: 2026-11-27 16:05+0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -38,12 +38,12 @@ msgid "Total"
 msgstr ""
 
 #. TRANSLATORS: marks the fastest lap in the lap list
-#: src/ui/lapList.js:139
+#: src/ui/lapList.js:141
 msgid "fastest"
 msgstr ""
 
 #. TRANSLATORS: marks the slowest lap in the lap list
-#: src/ui/lapList.js:142
+#: src/ui/lapList.js:144
 msgid "slowest"
 msgstr ""
 
