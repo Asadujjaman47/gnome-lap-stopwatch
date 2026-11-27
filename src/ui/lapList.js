@@ -22,6 +22,8 @@ class LapStopwatchLapRow extends PopupMenu.PopupBaseMenuItem {
             can_focus: false,
             style_class: 'lap-stopwatch-lap',
         });
+        // No :hover styling either (hover: false only stops it being selected).
+        this.track_hover = false;
         this._name = new St.Label({
             style_class: 'lap-stopwatch-lap-name',
             x_expand: true,
@@ -40,8 +42,10 @@ class LapStopwatchLapRow extends PopupMenu.PopupBaseMenuItem {
             y_align: Clutter.ActorAlign.CENTER,
         });
         setDimmed(this._total, true);
-        for (const child of [this._name, this._mark, this._lapTime, this._total])
-            this.add_child(child);
+        this.add_child(this._name);
+        this.add_child(this._mark);
+        this.add_child(this._lapTime);
+        this.add_child(this._total);
     }
 
     /**

@@ -4,6 +4,7 @@ import GObject from 'gi://GObject';
 import St from 'gi://St';
 
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
@@ -81,6 +82,7 @@ class StopwatchIndicator extends PanelMenu.Button {
             can_focus: false,
             style_class: 'lap-stopwatch-time-item',
         });
+        timeItem.track_hover = false;
         this._menuTime = new St.Label({
             style_class: 'lap-stopwatch-menu-time',
             x_expand: true,
@@ -293,6 +295,16 @@ class StopwatchIndicator extends PanelMenu.Button {
         this._cancelLongPress();
         this._stopwatch.disconnect(this._changedId);
         this._ticker.disconnect(this._tickId);
+
+        // GNOME Shell's panel connects to the menu with connectObject(…, panel)
+        // (Panel._onMenuSet, GNOME 46–51). That registers the menu in the
+        // global signal tracker until the *panel* is destroyed, so a destroyed
+        // indicator, and everything it refers to, would stay in memory after
+        // every disable (every screen lock). Close the menu first so the
+        // panel still sees it close, then drop that connection.
+        this.menu?.close();
+        this.menu?.disconnectObject(Main.panel);
+
         super._onDestroy();
     }
 });

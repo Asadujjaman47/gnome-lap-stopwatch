@@ -32,7 +32,9 @@ export default class LapStopwatchExtension extends Extension {
             stopwatch.start();
         }
 
-        this._formatter = new Formatter({gettext: text => this.gettext(text)});
+        // A bound method, not an arrow: an arrow here would share enable()'s
+        // scope (and keep the stopwatch alive) wherever it is cached.
+        this._formatter = new Formatter({gettext: this.gettext.bind(this)});
         this._icon = Gio.icon_new_for_string(`${this.path}/${ICON_FILE}`);
         this._ticker = new Ticker(stopwatch);
         this._indicator = new StopwatchIndicator({
