@@ -8,13 +8,13 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Lap Stopwatch\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 14:59+0600\n"
+"POT-Creation-Date: 2026-11-27 15:21+0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
 #. TRANSLATORS: name of a lap in the lap list; %d is its number
@@ -24,7 +24,7 @@ msgid "Lap %d"
 msgstr ""
 
 #. TRANSLATORS: column headings of the laps copied to the clipboard
-#: src/core/format.js:69
+#: src/core/format.js:69 src/ui/indicator.js:102 src/prefs/generalPage.js:38
 msgid "Lap"
 msgstr ""
 
@@ -37,10 +37,92 @@ msgstr ""
 msgid "Total"
 msgstr ""
 
-#: src/ui/indicator.js:20
+#. TRANSLATORS: marks the fastest lap in the lap list
+#: src/ui/lapList.js:139
+msgid "fastest"
+msgstr ""
+
+#. TRANSLATORS: marks the slowest lap in the lap list
+#: src/ui/lapList.js:142
+msgid "slowest"
+msgstr ""
+
+#: src/ui/indicator.js:41
 msgid "Lap Stopwatch"
 msgstr ""
 
-#: src/prefs/generalPage.js:13
+#: src/ui/indicator.js:103
+msgid "Reset"
+msgstr ""
+
+#: src/ui/indicator.js:116
+msgid "Copy laps"
+msgstr ""
+
+#: src/ui/indicator.js:121
+msgid "Settings"
+msgstr ""
+
+#: src/ui/indicator.js:258
+msgid "Pause"
+msgstr ""
+
+#: src/ui/indicator.js:259
+msgid "Resume"
+msgstr ""
+
+#: src/ui/indicator.js:259
+msgid "Start"
+msgstr ""
+
+#: src/prefs/widgets/hotkeyRow.js:38
+msgid "Remove shortcut"
+msgstr ""
+
+#: src/prefs/widgets/hotkeyRow.js:66
+msgid "Press a shortcut… (Esc cancels, Backspace clears)"
+msgstr ""
+
+#: src/prefs/widgets/hotkeyRow.js:67
+msgid "Disabled"
+msgstr ""
+
+#: src/prefs/generalPage.js:22
 msgid "General"
+msgstr ""
+
+#: src/prefs/generalPage.js:32
+msgid "Keyboard shortcuts"
+msgstr ""
+
+#: src/prefs/generalPage.js:33
+msgid "Work everywhere except on the lock screen"
+msgstr ""
+
+#: src/prefs/generalPage.js:36
+msgid "Start or pause"
+msgstr ""
+
+#: src/prefs/generalPage.js:36
+msgid "Same as clicking the stopwatch in the top bar"
+msgstr ""
+
+#: src/prefs/generalPage.js:38
+msgid "Records a lap while the stopwatch runs"
+msgstr ""
+
+#: src/prefs/generalPage.js:56
+msgid "About"
+msgstr ""
+
+#: src/prefs/generalPage.js:58
+msgid "Version"
+msgstr ""
+
+#: src/prefs/generalPage.js:63
+msgid "Project page"
+msgstr ""
+
+#: src/prefs/generalPage.js:68
+msgid "Open"
 msgstr ""

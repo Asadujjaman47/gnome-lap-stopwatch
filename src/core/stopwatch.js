@@ -44,7 +44,6 @@ export class Stopwatch extends SignalEmitter {
     #startedAt = null;
     /** @type {number[]} */
     #splits = [];
-    #resumeOnUnlock = false;
     /** Latest clock reading while running, to notice the clock being set back. */
     #lastNow = 0;
 
@@ -73,11 +72,6 @@ export class Stopwatch extends SignalEmitter {
 
     get isReset() {
         return this.#status === Status.RESET;
-    }
-
-    /** True while paused by a screen lock, to be resumed on unlock. */
-    get resumeOnUnlock() {
-        return this.#resumeOnUnlock;
     }
 
     /** Total elapsed time in ms, now. */
@@ -109,7 +103,6 @@ export class Stopwatch extends SignalEmitter {
             return;
         this.#status = Status.RUNNING;
         this.#startedAt = this.#lastNow = this.#clock.now();
-        this.#resumeOnUnlock = false;
         this.#changed();
     }
 
@@ -117,8 +110,9 @@ export class Stopwatch extends SignalEmitter {
     pause() {
         if (!this.isRunning)
             return;
-        this.#stopCounting();
-        this.#resumeOnUnlock = false;
+        this.#accumulatedMs = this.elapsedMs;
+        this.#startedAt = null;
+        this.#status = Status.PAUSED;
         this.#changed();
     }
 
@@ -155,26 +149,7 @@ export class Stopwatch extends SignalEmitter {
         this.#accumulatedMs = 0;
         this.#startedAt = null;
         this.#splits = [];
-        this.#resumeOnUnlock = false;
         this.#changed();
-    }
-
-    /**
-     * The screen is locking: pause a running stopwatch and remember to resume
-     * it on unlock. A stopwatch the user paused stays paused.
-     */
-    pauseForLock() {
-        if (!this.isRunning)
-            return;
-        this.#stopCounting();
-        this.#resumeOnUnlock = true;
-        this.#changed();
-    }
-
-    /** The screen was unlocked: resume if `pauseForLock()` paused it. */
-    resumeAfterUnlock() {
-        if (this.isPaused && this.#resumeOnUnlock)
-            this.start();
     }
 
     /** @returns {StopwatchData} */
@@ -187,7 +162,6 @@ export class Stopwatch extends SignalEmitter {
             accumulatedMs: this.#accumulatedMs,
             startedAt: this.#startedAt,
             splits: [...this.#splits],
-            resumeOnUnlock: this.#resumeOnUnlock,
         };
     }
 
@@ -209,7 +183,6 @@ export class Stopwatch extends SignalEmitter {
         this.#startedAt = state?.status === Status.RUNNING ? Math.min(state.startedAt, now) : null;
         this.#lastNow = now;
         this.#splits = state ? [...state.splits] : [];
-        this.#resumeOnUnlock = state?.status === Status.PAUSED && state.resumeOnUnlock === true;
         this.#changed();
         return valid;
     }
@@ -230,12 +203,6 @@ export class Stopwatch extends SignalEmitter {
         return now;
     }
 
-    #stopCounting() {
-        this.#accumulatedMs = this.elapsedMs;
-        this.#startedAt = null;
-        this.#status = Status.PAUSED;
-    }
-
     #changed() {
         this.emit('changed');
     }
@@ -248,7 +215,6 @@ export class Stopwatch extends SignalEmitter {
  * @property {number} accumulatedMs
  * @property {number|null} startedAt - wall-clock ms; set only while running
  * @property {number[]} splits
- * @property {boolean} resumeOnUnlock
  */
 
 const isTime = value => Number.isFinite(value) && value >= 0;

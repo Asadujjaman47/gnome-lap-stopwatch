@@ -215,54 +215,6 @@ test('a clock set back while paused changes nothing', () => {
     assert.equal(changes(), before + 1, 'only the start');
 });
 
-// --- Screen lock -------------------------------------------------------------
-
-test('lock pauses a running stopwatch and unlock resumes it; locked time is not counted', () => {
-    const {clock, stopwatch} = setup();
-    stopwatch.start();
-    clock.advance(MINUTE);
-    stopwatch.pauseForLock();
-    assert.ok(stopwatch.isPaused);
-    assert.ok(stopwatch.resumeOnUnlock);
-
-    clock.advance(HOUR);
-    stopwatch.resumeAfterUnlock();
-    assert.ok(stopwatch.isRunning);
-    assert.equal(stopwatch.resumeOnUnlock, false);
-    clock.advance(SECOND);
-    assert.equal(stopwatch.elapsedMs, MINUTE + SECOND);
-});
-
-test('a stopwatch paused by the user stays paused after unlock', () => {
-    const {clock, stopwatch} = setup();
-    stopwatch.start();
-    clock.advance(MINUTE);
-    stopwatch.pause();
-    stopwatch.pauseForLock();
-    assert.equal(stopwatch.resumeOnUnlock, false);
-    stopwatch.resumeAfterUnlock();
-    assert.ok(stopwatch.isPaused);
-});
-
-test('a reset stopwatch stays reset through lock and unlock', () => {
-    const {stopwatch, changes} = setup();
-    stopwatch.pauseForLock();
-    stopwatch.resumeAfterUnlock();
-    assert.ok(stopwatch.isReset);
-    assert.equal(changes(), 0);
-});
-
-test('reset or pause after a lock clears the resume-on-unlock mark', () => {
-    const {clock, stopwatch} = setup();
-    stopwatch.start();
-    clock.advance(SECOND);
-    stopwatch.pauseForLock();
-    stopwatch.reset();
-    assert.equal(stopwatch.resumeOnUnlock, false);
-    stopwatch.resumeAfterUnlock();
-    assert.ok(stopwatch.isReset);
-});
-
 // --- Saving and loading --------------------------------------------------------
 
 test('toJSON / load round trip while running keeps counting across a restart', () => {
@@ -282,17 +234,16 @@ test('toJSON / load round trip while running keeps counting across a restart', (
     assert.equal(restored.elapsedMs, MINUTE + 15 * SECOND);
 });
 
-test('load keeps a paused stopwatch and its resume-on-unlock mark', () => {
+test('load keeps a paused stopwatch paused', () => {
     const {clock, stopwatch} = setup();
     stopwatch.start();
     clock.advance(42 * SECOND);
-    stopwatch.pauseForLock();
+    stopwatch.pause();
 
     const restored = new Stopwatch({clock});
     assert.ok(restored.load(stored(stopwatch)));
     clock.advance(HOUR);
     assert.ok(restored.isPaused);
-    assert.ok(restored.resumeOnUnlock);
     assert.equal(restored.elapsedMs, 42 * SECOND);
     assert.deepEqual(restored.toJSON(), stopwatch.toJSON());
 });
@@ -317,7 +268,7 @@ test('load emits changed', () => {
 test('invalid stored data resets the stopwatch and reports it', () => {
     const good = {
         version: DATA_VERSION, status: 'paused', accumulatedMs: 5000,
-        startedAt: null, splits: [1000, 3000], resumeOnUnlock: false,
+        startedAt: null, splits: [1000, 3000],
     };
     const bad = [
         'text', 42, [], {},
@@ -357,26 +308,17 @@ test('a running stopwatch may have laps after accumulatedMs', () => {
     const {clock, stopwatch} = setup();
     const data = {
         version: DATA_VERSION, status: 'running', accumulatedMs: 0,
-        startedAt: clock.now() - 10_000, splits: [4000, 8000], resumeOnUnlock: false,
+        startedAt: clock.now() - 10_000, splits: [4000, 8000],
     };
     assert.ok(stopwatch.load(data));
     assert.equal(stopwatch.elapsedMs, 10_000);
-});
-
-test('resume-on-unlock is ignored unless paused', () => {
-    const {clock, stopwatch} = setup();
-    assert.ok(stopwatch.load({
-        version: DATA_VERSION, status: 'running', accumulatedMs: 0,
-        startedAt: clock.now(), splits: [], resumeOnUnlock: true,
-    }));
-    assert.equal(stopwatch.resumeOnUnlock, false);
 });
 
 test('a stored start time in the future (clock set back while off) counts on from now', () => {
     const {clock, stopwatch} = setup();
     assert.ok(stopwatch.load({
         version: DATA_VERSION, status: 'running', accumulatedMs: 7000,
-        startedAt: clock.now() + HOUR, splits: [], resumeOnUnlock: false,
+        startedAt: clock.now() + HOUR, splits: [],
     }));
     assert.equal(stopwatch.elapsedMs, 7000);
     clock.advance(SECOND);
@@ -408,8 +350,7 @@ function random(seed) {
 }
 
 test('random use: saved data always loads back the same, and time never runs backwards', () => {
-    const actions = ['start', 'pause', 'toggle', 'lap', 'lap', 'lap', 'reset',
-        'pauseForLock', 'resumeAfterUnlock', 'restart'];
+    const actions = ['start', 'pause', 'toggle', 'lap', 'lap', 'lap', 'reset', 'restart'];
 
     for (let seed = 1; seed <= 50; seed++) {
         const rand = random(seed);

@@ -1,5 +1,48 @@
 /*
  * Lap Stopwatch stylesheet.
- * All classes are prefixed with "lap-stopwatch-". Only accents are set; text
- * colours are inherited so the extension follows light and dark styles.
+ * All classes are prefixed with "lap-stopwatch-". Only sizes and spacing are
+ * set; colours are inherited so the extension follows light and dark styles.
+ * Times use tabular digits so they do not jiggle while counting.
  */
+
+/* Panel */
+.lap-stopwatch-panel-box {
+    spacing: 4px;
+}
+
+.lap-stopwatch-panel-time {
+    font-feature-settings: "tnum";
+}
+
+/* Menu: precise time and buttons */
+.lap-stopwatch-menu-time {
+    font-size: 2em;
+    font-weight: bold;
+    font-feature-settings: "tnum";
+    padding: 4px 0;
+}
+
+.lap-stopwatch-controls-box {
+    spacing: 8px;
+    min-width: 18em;
+}
+
+.lap-stopwatch-button {
+    padding: 6px 12px;
+}
+
+/* Menu: laps */
+.lap-stopwatch-lap {
+    spacing: 12px;
+}
+
+.lap-stopwatch-lap-mark {
+    font-size: 0.85em;
+}
+
+.lap-stopwatch-lap-time,
+.lap-stopwatch-lap-total {
+    font-feature-settings: "tnum";
+    min-width: 4.5em;
+    text-align: right;
+}
