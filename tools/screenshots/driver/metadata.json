@@ -1,0 +1,6 @@
+{
+  "uuid": "lap-stopwatch-test-driver@asadujjaman47.github.io",
+  "name": "Lap Stopwatch test driver (development only)",
+  "description": "Test helper for tools/screenshots/run.sh. Not part of Lap Stopwatch.",
+  "shell-version": ["46", "47", "48", "49", "50", "51"]
+}

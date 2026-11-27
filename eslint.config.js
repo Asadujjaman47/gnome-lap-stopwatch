@@ -93,7 +93,7 @@ export default [
         },
     },
     {
-        files: ['extension.js', 'src/ui/**/*.js', 'src/services/**/*.js'],
+        files: ['extension.js', 'src/ui/**/*.js', 'src/services/**/*.js', 'tools/screenshots/driver/**/*.js'],
         languageOptions: {globals: {...gjsGlobals, ...shellGlobals}},
         rules: restrict(NO_GTK),
     },

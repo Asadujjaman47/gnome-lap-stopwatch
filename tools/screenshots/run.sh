@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Drives the extension in a headless GNOME Shell with real (virtual) mouse and
+# keyboard input, checks the results, and takes screenshots in the dark,
+# light, high-contrast and large-text styles. Everything runs with its own
+# settings; the real session is not touched.
+# Output: build/screenshots/*.png and driver.log (PASS / FAIL lines).
+#
+# Usage: tools/screenshots/run.sh <extension zip> <uuid>
+# LAP_STOPWATCH_SCREENSHOTS_OUT overrides the output folder.
+set -euo pipefail
+
+ZIP=$(realpath "$1")
+UUID=$2
+ROOT=$(realpath "$(dirname "$0")/../..")
+OUT=${LAP_STOPWATCH_SCREENSHOTS_OUT:-$ROOT/build/screenshots}
+WORK=$OUT-session
+DRIVER_UUID=lap-stopwatch-test-driver@asadujjaman47.github.io
+
+rm -rf "$OUT" "$WORK"
+mkdir -p "$OUT" "$WORK/data" "$WORK/config" "$WORK/cache"
+gnome-extensions pack --force --out-dir="$WORK" "$ROOT/tools/screenshots/driver" >/dev/null
+
+# The Wayland socket path must stay under 108 bytes, so use a short runtime dir.
+RUNTIME=/run/user/$(id -u)/lsw-shots-$$
+mkdir -p "$(dirname "$RUNTIME")"
+mkdir -m 700 "$RUNTIME"
+trap 'rm -rf "${RUNTIME:?}" 2>/dev/null || true' EXIT
+
+env -u WAYLAND_DISPLAY -u DISPLAY \
+    XDG_DATA_HOME="$WORK/data" XDG_CONFIG_HOME="$WORK/config" XDG_CACHE_HOME="$WORK/cache" \
+    XDG_RUNTIME_DIR="$RUNTIME" LAP_STOPWATCH_SCREENSHOT_DIR="$OUT" \
+    dbus-run-session -- bash -c '
+        set -e
+        gnome-extensions install --force "$0"
+        gnome-extensions install --force "$1"
+        gsettings set org.gnome.shell disable-user-extensions false
+        gsettings set org.gnome.shell enabled-extensions "[\"$2\", \"$3\"]"
+        gsettings set org.gnome.shell welcome-dialog-last-shown-version "999"
+        gnome-shell --headless --wayland --no-x11 --virtual-monitor 1280x800 \
+            >"$LAP_STOPWATCH_SCREENSHOT_DIR/shell.log" 2>&1 &
+        shell=$!
+        # Never leave the shell running, even when interrupted.
+        trap "kill $shell 2>/dev/null || true" EXIT INT TERM
+        for _ in $(seq 1 "${LAP_STOPWATCH_DRIVER_TIMEOUT:-180}"); do
+            grep -qx DONE "$LAP_STOPWATCH_SCREENSHOT_DIR/driver.log" 2>/dev/null && break
+            sleep 1
+        done
+        kill "$shell"; wait "$shell" 2>/dev/null || true
+    ' "$ZIP" "$WORK/$DRIVER_UUID.shell-extension.zip" "$UUID" "$DRIVER_UUID" 2>"$OUT/session.log"
+
+echo "Screenshots in $OUT:"
+ls "$OUT"
+echo "--- driver.log"
+cat "$OUT/driver.log"
+echo "--- extension messages and JS problems in shell.log"
+grep -iE "lap.stopwatch|JS ERROR|JS WARNING|TypeError|ReferenceError" "$OUT/shell.log" || echo "(none)"
+if grep -q '^FAIL\|^ERROR' "$OUT/driver.log"; then
+    echo "Some checks failed."
+    exit 1
+fi
