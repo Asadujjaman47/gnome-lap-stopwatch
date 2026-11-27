@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Lap Stopwatch\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 14:58+0600\n"
+"POT-Creation-Date: 2026-11-27 14:59+0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +16,26 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
+
+#. TRANSLATORS: name of a lap in the lap list; %d is its number
+#: src/core/format.js:51
+#, javascript-format
+msgid "Lap %d"
+msgstr ""
+
+#. TRANSLATORS: column headings of the laps copied to the clipboard
+#: src/core/format.js:69
+msgid "Lap"
+msgstr ""
+
+#: src/core/format.js:69
+msgid "Lap time"
+msgstr ""
+
+#. TRANSLATORS: last line of the copied laps, before the total time
+#: src/core/format.js:69 src/core/format.js:73
+msgid "Total"
+msgstr ""
 
 #: src/ui/indicator.js:20
 msgid "Lap Stopwatch"
