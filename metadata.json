@@ -1,0 +1,10 @@
+{
+  "uuid": "lap-stopwatch@asadujjaman47.github.io",
+  "name": "Lap Stopwatch",
+  "description": "A simple stopwatch with laps in the top panel.\n\nClick to start or pause. Right-click for the precise time, laps (with the fastest and slowest marked), reset, and copying your lap times.\n\nPauses while the screen is locked and resumes when you unlock. Keeps its time across restarts. Optional keyboard shortcuts to start/pause and record a lap.",
+  "version-name": "0.1.0",
+  "shell-version": ["46", "47", "48", "49", "50", "51"],
+  "url": "https://github.com/Asadujjaman47/gnome-lap-stopwatch",
+  "settings-schema": "org.gnome.shell.extensions.lap-stopwatch",
+  "gettext-domain": "lap-stopwatch@asadujjaman47.github.io"
+}

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="lap-stopwatch@asadujjaman47.github.io">
+  <schema id="org.gnome.shell.extensions.lap-stopwatch" path="/org/gnome/shell/extensions/lap-stopwatch/">
+
+    <!-- Stored data (versioned JSON, read/written only through src/services/storage.js) -->
+    <key name="state" type="s">
+      <default>''</default>
+      <summary>Stopwatch state</summary>
+      <description>JSON with the stopwatch status, elapsed time and laps, so it survives a shell restart. Empty means reset.</description>
+    </key>
+
+    <!-- Keyboard shortcuts -->
+    <key name="toggle-hotkey" type="as">
+      <default>[]</default>
+      <summary>Start/pause shortcut</summary>
+      <description>Keyboard shortcut that starts, pauses or resumes the stopwatch. Empty means none.</description>
+    </key>
+    <key name="lap-hotkey" type="as">
+      <default>[]</default>
+      <summary>Lap shortcut</summary>
+      <description>Keyboard shortcut that records a lap while the stopwatch runs. Empty means none.</description>
+    </key>
+  </schema>
+</schemalist>
